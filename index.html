@@ -92,7 +92,7 @@
       <img src="img/snapshots-ghosts.jpg" alt="Faded copies of a chip trailing behind it, like snapshots" width="1280" height="720" loading="lazy">
       <h3>Undo for the AI</h3>
       <p>Every turn is a snapshot of the model's state: <code>/undo</code>, <code>/redo</code>, <code>/retry</code>,
-        named branches, save and load. Going back takes under a millisecond.</p>
+        named branches, save and load. Going back takes about 1.5 ms on the 4B.</p>
     </article>
     <article class="card">
       <img src="img/hibernate-case.jpg" alt="A chip resting in a closed case" width="1280" height="720" loading="lazy">
@@ -112,10 +112,13 @@
       <p>While the model writes a tool call, the kernel only lets through tokens that keep it valid against the
         tool's schema. In the tests: zero malformed calls.</p></li>
     <li><h3>Unsure calls ask first</h3>
-      <p>Each tool call shows how sure the model was; unsure ones that change the machine ask.</p></li>
+      <p>Each tool call shows how sure the model was; unsure ones that write (a file, a folder, a setting, a fact) ask.</p></li>
     <li><h3>Real software</h3>
       <p>python3 (CPython 3.15), sqlite3, jq, Lua, QuickJS, ripgrep, the coreutils and a text editor run from
         <code>/bin</code> in a WASI sandbox. MicroPython is built in for one-liners (<code>!py 17*23</code>).</p></li>
+    <li><h3>A Unix-style /proc</h3>
+      <p><code>cat /proc/cpuinfo</code>, <code>/proc/meminfo</code> and <code>/proc/devices</code> (the active
+        drivers) work from the shell, for the agent and for programs, read-only and generated when read.</p></li>
     <li><h3>Fast where it matters</h3>
       <p>The prompt is read in blocks (about 230 tokens/s on the 2B). Text copied from the conversation is written
         about 2.5x faster, and tool calls about 1.8x faster, with the same output.</p></li>
@@ -173,7 +176,8 @@
     <h2>How it is built</h2>
     <p>A small Rust <code>no_std</code> kernel booted by Limine, with the inference engine written in assembly
       (<a href="https://github.com/alesha-pro/llm.asm">llm.asm</a> by alesha-pro, extended for Qwen3.5) linked in as
-      objects. Drivers: virtio-blk, FAT32, serial, PS/2, framebuffer.</p>
+      objects. Drivers: virtio-blk, FAT32, serial, PS/2, framebuffer. Serial and framebuffer show the same ANSI
+      colors (<code>!set color off</code> for plain text).</p>
     <ul class="links">
       <li><a href="https://github.com/tcsenpai/ringzero/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a>: the architecture diagram</li>
       <li><a href="https://github.com/tcsenpai/ringzero/blob/main/docs/ARCHITECTURE_DIAGRAMS.pdf">ARCHITECTURE_DIAGRAMS.pdf</a>: all diagrams as one PDF</li>
@@ -217,6 +221,14 @@ create a table in /shop.db with sqlite, add three products with prices, and tell
 <section id="status" class="wrap">
   <h2>Status</h2>
   <p>Experimental. It runs in QEMU/KVM with virtio devices; real hardware is on the roadmap. Expect rough edges.</p>
+</section>
+
+<section id="contribute" class="wrap">
+  <h2>Contributing</h2>
+  <p>ringzero is open to ideas and code. The behaviour of the system is written down as
+    <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> specs in the repository: propose a change next to
+    them as a pull request, open an issue for a bug or an idea, or send code. The guide, and where to start:
+    <a href="https://github.com/tcsenpai/ringzero/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 </section>
 
 <section id="related" class="wrap">
